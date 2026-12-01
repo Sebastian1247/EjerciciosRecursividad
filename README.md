@@ -86,14 +86,22 @@ Los ejercicios que recorren un arreglo o una lista reciben la posición actual c
 
 El caso base se eligió en cada ejercicio para que corresponda a la definición matemática: la suma vacía vale 0, cualquier número elevado a 0 vale 1, el MCD de un número y 0 es el propio número, y `C(0)` y `A(0, n)` están definidos directamente. En la conversión a binario y en Catalan se agregó el 1 como caso base adicional, porque su resultado se conoce sin calcular y ahorra llamadas.
 
+### Validación de entradas
+
+Cada método revisa sus parámetros antes de recursar y lanza `IllegalArgumentException` cuando la entrada está fuera de su dominio:
+
+- `sumarArreglo` y `sumarLista`: colección nula o posición mayor o igual a su tamaño.
+- `imprimirArreglo`: posición fuera del arreglo. Con un arreglo vacío devuelve `"]"`, así que se imprime `[]`.
+- `convertirDecimalABinario`, `calculaNumerosCatalan` y `elevarAPotencia`: número, `n` o exponente negativo.
+- `busquedaBinaria`: rango fuera del arreglo. La validación va después del caso base `inicio > fin`, porque al final de una búsqueda sin éxito el rango vacío puede quedar en `(0, -1)` o `(length, length - 1)`.
+
+Dos métodos no lanzan excepción: `calcularAckerman` devuelve -1 con argumentos negativos, y la validación va antes del caso base para que `A(0, -5)` también dé -1. `calcularMCD` acepta negativos y devuelve el MCD en valor absoluto.
+
 ### Límites conocidos
 
-Los métodos no validan entradas fuera de su dominio, ya que los ejercicios se enfocan en la recursión:
-
-- `elevarAPotencia` con exponente negativo nunca llega al caso base y produce `StackOverflowError`.
-- `imprimirArreglo` con un arreglo vacío produce `ArrayIndexOutOfBoundsException`.
-- `convertirDecimalABinario` con números negativos no devuelve un binario válido.
-- `calcularAckerman` devuelve -1 con argumentos negativos; con valores como `A(4, 1)` la recursión es tan profunda que produce `StackOverflowError`.
+- Los resultados son `int`, así que se desbordan sin aviso: `elevarAPotencia(2, 31)` da un número negativo y Catalan solo es correcto hasta `n = 19`.
+- `busquedaBinaria` supone que el arreglo está ordenado; comprobarlo costaría O(n) y quitaría la ventaja de la búsqueda.
+- `calcularAckerman` con valores como `A(4, 1)` hace una recursión tan profunda que produce `StackOverflowError`.
 - `calculaNumerosCatalan` recalcula los mismos valores muchas veces (135 llamadas para `C(5)`). Con memoización, guardando los resultados ya calculados en un arreglo, su costo bajaría a O(n²).
 
 ## Clases

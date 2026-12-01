@@ -14,8 +14,14 @@ public class CalcularRecursividad {
      * @param numeros  arreglo de enteros a sumar
      * @param posicion índice desde el que se empieza a sumar
      * @return la suma de los elementos de 0 a posicion
+     * @throws IllegalArgumentException si el arreglo es nulo o la posición
+     *         es mayor o igual a su tamaño
      */
     public static int sumarArreglo(int[] numeros, int posicion){
+        // Validación: el arreglo debe existir y la posición estar dentro de él
+        if(numeros == null || posicion >= numeros.length){
+            throw new IllegalArgumentException("Arreglo nulo o posición fuera del arreglo");
+        }
         // Caso base: ya no quedan elementos por sumar
         if(posicion < 0) {
             return 0;
@@ -28,11 +34,20 @@ public class CalcularRecursividad {
      * Construye el texto del arreglo desde la posición dada hasta el final,
      * separado por comas y cerrado con "]". El "[" lo agrega quien lo llama.
      *
-     * @param numeros  arreglo a imprimir, con al menos un elemento
+     * @param numeros  arreglo a imprimir; si está vacío devuelve solo "]"
      * @param posicion índice desde el que se empieza a imprimir
      * @return los elementos desde posicion, terminados en "]"
+     * @throws IllegalArgumentException si la posición está fuera del arreglo
      */
     public static String imprimirArreglo(int[] numeros, int posicion){
+        // Arreglo vacío: solo se cierra el corchete y App imprime "[]"
+        if(numeros.length == 0){
+            return "]";
+        }
+        // Validación: la posición debe estar dentro del arreglo
+        if(posicion < 0 || posicion >= numeros.length){
+            throw new IllegalArgumentException("Posición fuera del arreglo");
+        }
         // Caso base: último elemento, se cierra el corchete
         if(posicion == numeros.length - 1){
             return numeros[posicion] + "]";
@@ -47,8 +62,13 @@ public class CalcularRecursividad {
      *
      * @param numero número decimal mayor o igual a 0
      * @return el número en binario
+     * @throws IllegalArgumentException si el número es negativo
      */
     public static String convertirDecimalABinario(int numero){
+        // Validación: solo números mayores o iguales a 0
+        if(numero < 0){
+            throw new IllegalArgumentException("El número debe ser mayor o igual a 0");
+        }
         // Casos base: 0 y 1 se escriben igual en binario
         if(numero == 0){
             return "0";
@@ -66,12 +86,13 @@ public class CalcularRecursividad {
      *
      * @param numero1 primer número
      * @param numero2 segundo número
-     * @return el máximo común divisor de ambos números
+     * @return el máximo común divisor de ambos números, siempre positivo
+     *         (o 0 si los dos números son 0)
      */
     public static int calcularMCD(int numero1, int numero2){
         // Caso base: el MCD de un número y 0 es el propio número
         if(numero2 == 0){
-            return numero1;
+            return Math.abs(numero1);
         }
         // Caso recursivo: mcd(a, b) = mcd(b, a % b)
         return calcularMCD(numero2, numero1 % numero2);
@@ -87,20 +108,21 @@ public class CalcularRecursividad {
      * @return el valor de A(m, n), o -1 si algún valor es negativo
      */
     public static int calcularAckerman(int numero1, int numero2){
+        // Validación primero: valores negativos están fuera del dominio
+        if(numero1 < 0 || numero2 < 0){
+            return -1;
+        }
         // Caso base: A(0, n) = n + 1
         if(numero1 == 0){
             return numero2 + 1;
         }
-        // A(m, 0) = A(m - 1, 1)
-        if(numero1 > 0 && numero2 == 0){
+        // A(m, 0) = A(m - 1, 1); aquí ya se sabe que m > 0
+        if(numero2 == 0){
             return calcularAckerman(numero1 - 1, 1);
         }
-        // A(m, n) = A(m - 1, A(m, n - 1)); la llamada interna se resuelve primero
-        if(numero1 > 0 && numero2 > 0){
-            return calcularAckerman(numero1 - 1, calcularAckerman(numero1, numero2 - 1));
-        }
-        // Valores negativos: fuera del dominio de la función
-        return -1;
+        // A(m, n) = A(m - 1, A(m, n - 1)); aquí m > 0 y n > 0.
+        // La llamada interna se resuelve primero
+        return calcularAckerman(numero1 - 1, calcularAckerman(numero1, numero2 - 1));
     }
 
     /**
@@ -109,8 +131,13 @@ public class CalcularRecursividad {
      *
      * @param n posición en la sucesión, mayor o igual a 0
      * @return el número de Catalan de n
+     * @throws IllegalArgumentException si n es negativo
      */
     public static int calculaNumerosCatalan(int n){
+        // Validación: n debe ser mayor o igual a 0
+        if(n < 0){
+            throw new IllegalArgumentException("n debe ser mayor o igual a 0");
+        }
         // Casos base: C(0) = C(1) = 1
         if(n == 0 || n == 1){
             return 1;
@@ -130,8 +157,13 @@ public class CalcularRecursividad {
      * @param base      número que se multiplica
      * @param exponente veces que se multiplica la base, mayor o igual a 0
      * @return base elevada a exponente
+     * @throws IllegalArgumentException si el exponente es negativo
      */
     public static int elevarAPotencia(int base, int exponente){
+        // Validación: con exponente negativo nunca se llegaría al caso base
+        if(exponente < 0){
+            throw new IllegalArgumentException("El exponente debe ser mayor o igual a 0");
+        }
         // Caso base: cualquier número elevado a 0 es 1
         if(exponente == 0){
             return 1;
@@ -148,11 +180,16 @@ public class CalcularRecursividad {
      * @param fin      índice final del rango de búsqueda
      * @param objetivo valor que se busca
      * @return la posición del valor, o -1 si no se encuentra
+     * @throws IllegalArgumentException si el rango no está dentro del arreglo
      */
     public static int busquedaBinaria(int[] arreglo, int inicio, int fin, int objetivo){
         // Caso base: el rango quedó vacío, el valor no existe
         if(inicio > fin){
             return -1;
+        }
+        // Validación: el rango debe estar dentro del arreglo
+        if(inicio < 0 || fin >= arreglo.length){
+            throw new IllegalArgumentException("Rango fuera del arreglo");
         }
         int medio = (inicio + fin) / 2;
         // Caso base: se encontró el valor
@@ -174,8 +211,14 @@ public class CalcularRecursividad {
      * @param lista    lista de enteros a sumar
      * @param posicion índice desde el que se empieza a sumar
      * @return la suma de los elementos de 0 a posicion
+     * @throws IllegalArgumentException si la lista es nula o la posición
+     *         es mayor o igual a su tamaño
      */
     public static int sumarLista(List<Integer> lista, int posicion){
+        // Validación: la lista debe existir y la posición estar dentro de ella
+        if(lista == null || posicion >= lista.size()){
+            throw new IllegalArgumentException("Lista nula o posición fuera de la lista");
+        }
         // Caso base: ya no quedan elementos por sumar
         if(posicion < 0){
             return 0;
