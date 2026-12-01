@@ -2,7 +2,7 @@
 
 Implementación en Java de nueve ejercicios clásicos resueltos con recursividad, desarrollada para la materia de Tecnologías de Programación. Cada ejercicio es un método estático que se llama a sí mismo hasta llegar a un caso base, y el programa principal ejecuta todos en orden con datos de ejemplo y muestra sus resultados en consola.
 
-Los ejercicios se eligieron para cubrir los distintos tipos de recursión: lineal (sumas, impresión, potencia, conversión a binario), de cola (MCD y búsqueda binaria), múltiple (números de Catalan) y anidada (función de Ackermann).
+Los ejercicios se eligieron para cubrir los distintos tipos de recursión: lineal (sumas, impresión, potencia, conversión a binario y números de Catalan), de cola (MCD y búsqueda binaria) y anidada (función de Ackermann). Catalan se resolvía al principio con recursión múltiple (la suma de Segner), pero se cambió a una fórmula lineal porque la múltiple recalculaba los mismos valores: 135 llamadas para `C(5)` contra 6.
 
 ## Ejecución
 
@@ -63,7 +63,7 @@ Todo método recursivo tiene dos partes: un caso base, que responde sin volver a
 | 3 | Decimal a binario | `bin(n) = bin(n/2) + (n mod 2)` | Método de divisiones sucesivas entre 2 | Lineal | O(log n) |
 | 4 | Máximo Común Divisor | `mcd(a, b) = mcd(b, a mod b)`, `mcd(a, 0) = a` | Algoritmo de Euclides (*Elementos*, ~300 a. C.) | De cola | O(log min(a, b)) |
 | 5 | Función de Ackermann | `A(0,n) = n+1`; `A(m,0) = A(m-1,1)`; `A(m,n) = A(m-1, A(m,n-1))` | Wilhelm Ackermann (1928), versión de Rózsa Péter | Anidada | No primitiva recursiva |
-| 6 | Números de Catalan | `C(0) = 1`; `C(n) = Σ C(i)·C(n-1-i)` | Recurrencia de Segner (1758) | Múltiple | Exponencial |
+| 6 | Números de Catalan | `C(0) = 1`; `C(n) = 2(2n-1)/(n+1) · C(n-1)` | Cociente de la forma cerrada `(2n)!/((n+1)!·n!)` | Lineal | O(n) |
 | 7 | Potencia | `b^0 = 1`; `b^e = b · b^(e-1)` | Definición recursiva de la exponenciación | Lineal | O(e) |
 | 8 | Búsqueda binaria | Buscar en la mitad izquierda o derecha según `a[medio]` | Divide y vencerás | De cola | O(log n) |
 | 9 | Suma de una lista | `S(i) = lista.get(i) + S(i-1)`, `S(-1) = 0` | Definición recursiva de la sumatoria | Lineal | O(n) |
@@ -84,7 +84,7 @@ Los ejercicios que recorren un arreglo o una lista reciben la posición actual c
 
 ### Casos base
 
-El caso base se eligió en cada ejercicio para que corresponda a la definición matemática: la suma vacía vale 0, cualquier número elevado a 0 vale 1, el MCD de un número y 0 es el propio número, y `C(0)` y `A(0, n)` están definidos directamente. En la conversión a binario y en Catalan se agregó el 1 como caso base adicional, porque su resultado se conoce sin calcular y ahorra llamadas.
+El caso base se eligió en cada ejercicio para que corresponda a la definición matemática: la suma vacía vale 0, cualquier número elevado a 0 vale 1, el MCD de un número y 0 es el propio número, y `C(0)` y `A(0, n)` están definidos directamente. En la conversión a binario se agregó el 1 como caso base adicional, porque su resultado se conoce sin calcular y ahorra llamadas.
 
 ### Validación de entradas
 
@@ -92,17 +92,18 @@ Cada método revisa sus parámetros antes de recursar y lanza `IllegalArgumentEx
 
 - `sumarArreglo` y `sumarLista`: colección nula o posición mayor o igual a su tamaño.
 - `imprimirArreglo`: posición fuera del arreglo. Con un arreglo vacío devuelve `"]"`, así que se imprime `[]`.
-- `convertirDecimalABinario`, `calculaNumerosCatalan` y `elevarAPotencia`: número, `n` o exponente negativo.
+- `convertirDecimalABinario` y `elevarAPotencia`: número o exponente negativo.
+- `calculaNumerosCatalan`: `n` fuera del rango de 0 a 33. Desde `C(34)` la multiplicación intermedia ya no cabe en `long`.
 - `busquedaBinaria`: rango fuera del arreglo. La validación va después del caso base `inicio > fin`, porque al final de una búsqueda sin éxito el rango vacío puede quedar en `(0, -1)` o `(length, length - 1)`.
 
 Dos métodos no lanzan excepción: `calcularAckerman` devuelve -1 con argumentos negativos, y la validación va antes del caso base para que `A(0, -5)` también dé -1. `calcularMCD` acepta negativos y devuelve el MCD en valor absoluto.
 
 ### Límites conocidos
 
-- Los resultados son `int`, así que se desbordan sin aviso: `elevarAPotencia(2, 31)` da un número negativo y Catalan solo es correcto hasta `n = 19`.
+- Los resultados son `int` (salvo Catalan, que devuelve `long`), así que se desbordan sin aviso: `elevarAPotencia(2, 31)` da un número negativo.
 - `busquedaBinaria` supone que el arreglo está ordenado; comprobarlo costaría O(n) y quitaría la ventaja de la búsqueda.
 - `calcularAckerman` con valores como `A(4, 1)` hace una recursión tan profunda que produce `StackOverflowError`.
-- `calculaNumerosCatalan` recalcula los mismos valores muchas veces (135 llamadas para `C(5)`). Con memoización, guardando los resultados ya calculados en un arreglo, su costo bajaría a O(n²).
+- `calculaNumerosCatalan` multiplica primero y divide al final para que la división entera sea exacta; por eso el resultado intermedio es `n + 1` veces mayor que el final y el límite queda en `C(33)`.
 
 ## Clases
 
@@ -125,7 +126,7 @@ Agrupa los métodos recursivos. Todos son estáticos y no guardan estado.
 | `convertirDecimalABinario(int numero)` | public static | Devuelve la representación binaria de un número no negativo |
 | `calcularMCD(int numero1, int numero2)` | public static | Máximo Común Divisor por el algoritmo de Euclides |
 | `calcularAckerman(int numero1, int numero2)` | public static | Valor de la función de Ackermann `A(m, n)`; -1 con argumentos negativos |
-| `calculaNumerosCatalan(int n)` | public static | n-ésimo número de Catalan por la recurrencia de Segner |
+| `calculaNumerosCatalan(int n)` | public static | n-ésimo número de Catalan (como `long`) con `C(n) = 2(2n-1)/(n+1) · C(n-1)`; `n` entre 0 y 33 |
 | `elevarAPotencia(int base, int exponente)` | public static | `base` elevada a `exponente`, con exponente no negativo |
 | `busquedaBinaria(int[] arreglo, int inicio, int fin, int objetivo)` | public static | Índice de `objetivo` en un arreglo ordenado, o -1 si no está |
 | `sumarLista(List<Integer> lista, int posicion)` | public static | Suma los elementos de la lista desde `posicion` hasta el índice 0 |

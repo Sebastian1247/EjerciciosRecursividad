@@ -125,29 +125,26 @@ public class CalcularRecursividad {
         return calcularAckerman(numero1 - 1, calcularAckerman(numero1, numero2 - 1));
     }
 
-    /**
+     /**
      * Calcula el n-ésimo número de Catalan.
-     * Fórmula: C(0) = 1 y C(n) = suma de C(i) * C(n - 1 - i) para i = 0 hasta n - 1.
+     * Fórmula: C(0) = 1 y C(n) = 2(2n - 1) / (n + 1) * C(n - 1).
      *
-     * @param n posición en la sucesión, mayor o igual a 0
+     * @param n posición en la sucesión, entre 0 y 33
      * @return el número de Catalan de n
-     * @throws IllegalArgumentException si n es negativo
+     * @throws IllegalArgumentException si n es negativo o mayor que 33
      */
-    public static int calculaNumerosCatalan(int n){
-        // Validación: n debe ser mayor o igual a 0
-        if(n < 0){
-            throw new IllegalArgumentException("n debe ser mayor o igual a 0");
+    public static long calculaNumerosCatalan(int n){
+        // Validación: n entre 0 y 33; desde C(34) la cuenta ya no cabe en long
+        if(n < 0 || n > 33){
+            throw new IllegalArgumentException("n debe estar entre 0 y 33");
         }
-        // Casos base: C(0) = C(1) = 1
-        if(n == 0 || n == 1){
+        // Casos base: C(0) = 1
+        if(n == 0){
             return 1;
         }
-        int resultado = 0;
-        // Caso recursivo: suma de C(i) * C(n - 1 - i)
-        for(int i = 0; i < n; i++){
-            resultado += calculaNumerosCatalan(i) * calculaNumerosCatalan(n - i - 1);
-        }
-        return resultado;
+        // Caso recursivo: C(n) = 2(2n - 1) / (n + 1) * C(n - 1)
+        // Se multiplica primero y se divide al final para que la división sea exacta
+        return 2L * (2 * n - 1) * calculaNumerosCatalan(n - 1) / (n + 1);
     }
 
     /**

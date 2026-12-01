@@ -53,7 +53,7 @@ public class App {
 
         // Ejercicio 6: sucesión 1, 1, 2, 5, 14, 42, ...
         System.out.println("Ejercicio 6: Calcular numeros de Catalan");
-        int catalan = CalcularRecursividad.calculaNumerosCatalan(5);
+        long catalan = CalcularRecursividad.calculaNumerosCatalan(5);
         System.out.println("El numero de Catalan para n=5 es: " + catalan);
         System.out.println();
 
